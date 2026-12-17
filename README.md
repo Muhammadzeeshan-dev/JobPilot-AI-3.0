@@ -11,7 +11,7 @@ npm run dev -- --hostname 127.0.0.1 --port 3010
 
 By default the app uses local PGlite. For a clean demo database, set `PGLITE_DIR` to a new local folder before starting. Preserve any existing `.pglite` data; do not delete it to fix an initialization error. For production use a persistent managed Postgres database through `DATABASE_URL` and apply migrations after reviewing the target.
 
-The development bootstrap seeds clearly labelled fictional sample companies/jobs and a demo candidate. Demo credentials are shown on the development login page only. Do not use demo defaults for a public deployment.
+The bootstrap seeds clearly labelled fictional sample companies/jobs on an empty database, including production so a fresh deploy shows jobs (opt out with `SEED_SAMPLE_DATA=false`); development also seeds a demo candidate. Demo credentials are shown on the development login page only. Do not use demo defaults for a public deployment.
 
 ## Local NLP retrieval (optional)
 

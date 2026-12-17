@@ -14,7 +14,7 @@ export const DEV_DEMO_PASSWORD = "Candidate@123";
  * Runs after migrations on startup. Idempotent:
  *  1. Loads the master skill taxonomy
  *  2. Guarantees at least one admin exists
- *  3. Seeds clearly-labelled sample companies/jobs on an empty database (dev by default)
+ *  3. Seeds clearly-labelled sample companies/jobs on an empty database, including production (opt out with SEED_SAMPLE_DATA=false)
  *  4. Creates a demo candidate (development only) so the dashboard can be explored instantly
  */
 export async function bootstrapDatabase(db: DB) {
@@ -23,8 +23,7 @@ export async function bootstrapDatabase(db: DB) {
 
   const [{ value: jobCount }] = await db.select({ value: count() }).from(schema.jobs);
   const wantSeed =
-    process.env.SEED_SAMPLE_DATA === "true" ||
-    (process.env.NODE_ENV !== "production" && process.env.SEED_SAMPLE_DATA !== "false");
+    process.env.SEED_SAMPLE_DATA !== "false";
 
   if (Number(jobCount) === 0 && wantSeed) {
     const inserted = await seedJobs(db);

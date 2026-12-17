@@ -20,10 +20,19 @@ type SearchParams = Promise<Record<string, string | undefined>>;
 
 export default async function JobsPage({ searchParams }: { searchParams: SearchParams }) {
   const raw = await searchParams;
-  const parsed = jobQuerySchema.safeParse(raw);
+  // Filter forms submit empty strings for unselected options; those fail enum
+  // validation and would discard every chosen filter, so strip them first.
+  const cleaned = Object.fromEntries(
+    Object.entries(raw).filter(([, value]) => typeof value === "string" && value.trim() !== ""),
+  );
+  const parsed = jobQuerySchema.safeParse(cleaned);
   const query = parsed.success ? parsed.data : jobQuerySchema.parse({});
   const session = await getSession();
   const result = await listJobs(query, session?.user.id);
+  // Keying the uncontrolled forms by the current query remounts them when the
+  // URL changes (e.g. Clear all / Reset), so fields actually clear instead of
+  // keeping the previous search and filter values.
+  const formKey = JSON.stringify(query);
 
   const current = (k: string) => (raw[k] ?? "");
   const activeFilters = [
@@ -49,8 +58,14 @@ export default async function JobsPage({ searchParams }: { searchParams: SearchP
       </div>
 
       {/* Search bar */}
-      <form action="/jobs" className="flex flex-col gap-2 rounded-xl border bg-card p-3 sm:flex-row">
-        <div className="relative flex-1">
+      <form key={formKey} action="/jobs" className="flex flex-col gap-2 rounded-xl border bg-card p-3 sm:flex-row">
+        <input type="hidden" name="category" value={query.category ?? ""} />
+          <input type="hidden" name="workplace" value={query.workplace ?? ""} />
+          <input type="hidden" name="level" value={query.level ?? ""} />
+          <input type="hidden" name="type" value={query.type ?? ""} />
+          <input type="hidden" name="salary" value={query.salary ?? ""} />
+          <input type="hidden" name="eligibility" value={query.eligibility ?? ""} />
+          <div className="relative flex-1">
           <Search className="text-muted-foreground absolute left-3.5 top-1/2 size-4 -translate-y-1/2" />
           <input name="q" defaultValue={query.q} placeholder="Job title, skill or company…" className="h-10 w-full rounded-md border bg-background pl-10 pr-3 text-sm outline-none focus-visible:ring-[3px] focus-visible:ring-ring/30" aria-label="Search" />
         </div>
@@ -80,9 +95,11 @@ export default async function JobsPage({ searchParams }: { searchParams: SearchP
       <div className="mt-6 grid gap-6 lg:grid-cols-[260px_1fr]">
         {/* Filters sidebar */}
         <aside>
-          <form action="/jobs" className="space-y-4 rounded-xl border bg-card p-4">
+          <form key={formKey} action="/jobs" className="space-y-4 rounded-xl border bg-card p-4">
             <p className="flex items-center gap-1.5 text-sm font-semibold"><SlidersHorizontal className="size-4" /> Filters</p>
             <input type="hidden" name="q" value={query.q} />
+            <input type="hidden" name="city" value={query.city} />
+            <input type="hidden" name="sort" value={query.sort} />
             <div>
               <label className="mb-1 block text-xs font-medium text-muted-foreground">Category</label>
               <select name="category" defaultValue={query.category} className={selectCls}>
