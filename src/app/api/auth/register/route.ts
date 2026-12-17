@@ -38,7 +38,7 @@ export async function POST(req: Request) {
   ]);
 
   const token = await createVerificationToken(user.id, "verify_email");
-  const appUrl = process.env.NEXT_PUBLIC_APP_URL ?? "http://localhost:3000";
+  const rawAppUrl = process.env.NEXT_PUBLIC_APP_URL ?? "http://localhost:3000"; const appUrl = rawAppUrl.startsWith("http") ? rawAppUrl : "https://" + rawAppUrl;
   const verifyUrl = `${appUrl}/verify-email?token=${token}`;
   const template = emailTemplates.verifyEmail(name, verifyUrl);
   await deliver(template, email).catch((err) => console.error("[email] verify send failed:", err));

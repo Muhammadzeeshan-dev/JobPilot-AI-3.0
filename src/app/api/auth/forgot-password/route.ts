@@ -26,7 +26,7 @@ export async function POST(req: Request) {
   // Always return success so attackers cannot probe which emails exist.
   if (user && user.status === "active") {
     const token = await createVerificationToken(user.id, "reset_password");
-    const appUrl = process.env.NEXT_PUBLIC_APP_URL ?? "http://localhost:3000";
+    const rawAppUrl = process.env.NEXT_PUBLIC_APP_URL ?? "http://localhost:3000"; const appUrl = rawAppUrl.startsWith("http") ? rawAppUrl : "https://" + rawAppUrl;
     const resetUrl = `${appUrl}/reset-password?token=${token}`;
     const template = emailTemplates.resetPassword(user.name, resetUrl);
     await deliver(template, email).catch((err) => console.error("[email] reset send failed:", err));

@@ -111,7 +111,7 @@ export function isSameOrigin(req: Request): boolean {
   try {
     const originHost = new URL(origin).host;
     const host = req.headers.get("x-forwarded-host") ?? req.headers.get("host");
-    const appHost = new URL(APP_URL).host;
+    if (originHost === host) return true; const appHost = new URL(APP_URL.startsWith("http") ? APP_URL : "https://" + APP_URL).host;
     return originHost === host || originHost === appHost;
   } catch {
     return false;
